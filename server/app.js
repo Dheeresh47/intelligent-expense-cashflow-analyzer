@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
 import transactionRoutes from "./routes/transactionRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
+import { requireAuth } from "./middleware/auth.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -12,8 +14,9 @@ app.use(cors(origins ? { origin: origins } : undefined));
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/api/health", (req, res) => res.json({ success: true, status: "ok" }));
-app.use("/api/transactions", transactionRoutes);
-app.use("/api/analytics", analyticsRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/transactions", requireAuth, transactionRoutes);
+app.use("/api/analytics", requireAuth, analyticsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

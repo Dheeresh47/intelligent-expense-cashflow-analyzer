@@ -1,5 +1,4 @@
 import Transaction from "../models/Transaction.js";
-import { DEMO_USER_ID } from "../config/constants.js";
 import { HttpError } from "../middleware/errorHandler.js";
 
 // Express 5 forwards rejected promises from async handlers to the error handler.
@@ -11,7 +10,7 @@ import { HttpError } from "../middleware/errorHandler.js";
 export const createExpense = async (req, res) => {
   const transaction = await Transaction.create({
     ...req.valid.body,
-    userId: DEMO_USER_ID, // never taken from the request body
+    userId: req.userId, // from the verified token, never the request body
   });
 
   res.status(201).json({ success: true, data: transaction });
@@ -23,7 +22,7 @@ export const createExpense = async (req, res) => {
  */
 export const getExpenses = async (req, res) => {
   const { type } = req.valid.query;
-  const filter = { userId: DEMO_USER_ID, ...(type && { type }) };
+  const filter = { userId: req.userId, ...(type && { type }) };
 
   const transactions = await Transaction.find(filter).sort({ date: -1 });
 
@@ -41,7 +40,7 @@ export const getExpenses = async (req, res) => {
 export const deleteTransaction = async (req, res) => {
   const transaction = await Transaction.findOneAndDelete({
     _id: req.valid.params.id,
-    userId: DEMO_USER_ID,
+    userId: req.userId,
   });
 
   if (!transaction) throw new HttpError(404, "Transaction not found");

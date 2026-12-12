@@ -24,8 +24,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
     try {
       await createExpense({
         ...formData,
-        amount: Number(formData.amount),
-        userId: "507f1f77bcf86cd799439011"
+        amount: Number(formData.amount)
       });
 
       setFormData({

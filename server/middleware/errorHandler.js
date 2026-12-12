@@ -22,6 +22,9 @@ export const errorHandler = (err, req, res, next) => {
   } else if (err.name === "CastError") {
     status = 400;
     message = `Invalid ${err.path}`;
+  } else if (err.code === 11000) {
+    status = 409;
+    message = "Resource already exists";
   } else if (err.name === "ValidationError") {
     status = 400;
   }

@@ -1,10 +1,9 @@
 import mongoose from "mongoose";
 import Transaction from "../models/Transaction.js";
-import { DEMO_USER_ID } from "../config/constants.js";
 
 export const getDashboardData = async (req, res, next) => {
   try {
-    const userId = DEMO_USER_ID;
+    const userId = req.userId;
     const { range } = req.valid.query; // validated: all | 1 | 3 | 6 | 12
 
     let dateFilter = {};

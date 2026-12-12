@@ -21,6 +21,18 @@ export const createTransactionSchema = z
   // Unknown keys (e.g. a client-supplied userId) are dropped, not trusted.
   .strip();
 
+export const registerSchema = z.object({
+  name: z.string().trim().min(1, "name is required").max(50),
+  email: z.string().trim().toLowerCase().pipe(z.email("email is not valid")),
+  // bcrypt only uses the first 72 bytes, so longer passwords are rejected.
+  password: z.string().min(8, "password must be at least 8 characters").max(72),
+}).strip();
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("email is not valid")),
+  password: z.string().min(1, "password is required").max(72),
+}).strip();
+
 export const listQuerySchema = z.object({
   type: z.enum(["expense", "income"]).optional(),
 });

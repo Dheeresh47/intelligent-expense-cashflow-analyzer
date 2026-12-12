@@ -10,7 +10,7 @@ describe("TransactionForm", () => {
   it("sends a numeric amount without a client-supplied userId, then resets and notifies", async () => {
     createExpense.mockResolvedValue({});
     const onAdded = vi.fn();
-    render(<TransactionForm onExpenseAdded={onAdded} />);
+    render(<TransactionForm onSaved={onAdded} />);
 
     await userEvent.selectOptions(screen.getByLabelText("Type"), "income");
     await userEvent.type(screen.getByLabelText(/Amount/), "1500");
@@ -31,7 +31,7 @@ describe("TransactionForm", () => {
       response: { data: { message: "Validation failed", errors: [{ field: "date", message: "date cannot be in the future" }] } },
     });
     const onAdded = vi.fn();
-    render(<TransactionForm onExpenseAdded={onAdded} />);
+    render(<TransactionForm onSaved={onAdded} />);
 
     await userEvent.type(screen.getByLabelText(/Amount/), "10");
     await userEvent.type(screen.getByLabelText("Category"), "Food");

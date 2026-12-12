@@ -3,8 +3,9 @@
 [![CI](https://github.com/Dheeresh47/intelligent-expense-cashflow-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/Dheeresh47/intelligent-expense-cashflow-analyzer/actions/workflows/ci.yml)
 
 A full-stack personal finance app. Sign in, record income and expenses, and see your
-net cashflow, savings rate, spending by category and a month-by-month income vs expense
-trend, filtered by time range.
+net cashflow, savings rate and spending by category, search and filter every transaction,
+follow your money through an interactive flow diagram, and see a clearly-labelled
+projection of the next few months.
 
 <!--
   Add real screenshots of your own running app, then uncomment:
@@ -14,7 +15,9 @@ trend, filtered by time range.
 ## Features
 
 - **Accounts** – register and log in; each user sees only their own data.
-- **Transactions** – add, list and delete income and expenses with category, description and date.
+- **Transaction explorer** – add, edit and delete transactions; search category and description, filter by type, category, date range and amount, sort, and page through results.
+- **Money flow** – an interactive Sankey diagram: income flows into your cashflow, then out to expense categories and savings (or a "Shortfall" when you overspend). Click a category to see it month by month, then jump straight to its transactions.
+- **Cashflow forecast** – monthly income and expense history with a dashed projection of the next 3 or 6 months. It is a straight-line trend, labelled as an estimate, and it warns when your data is too irregular to trust.
 - **Dashboard** – total income, total expenses, net cashflow and savings rate.
 - **Charts** – spending by category (pie) and monthly income vs expense (line).
 - **Range filter** – all time, or the last 1, 3, 6 or 12 months.
@@ -52,6 +55,9 @@ Design decisions worth knowing:
 - **Analytics run in MongoDB** using aggregation pipelines (`$group` by type, month and category), so the server returns small summaries instead of every transaction.
 - **One error shape** everywhere: `{ "success": false, "message": "...", "errors": [{ "field", "message" }] }`. 500 responses never leak internals.
 - **Login doesn't reveal whether an email exists**: wrong password and unknown email return the same 401, and a dummy hash is compared so timing is similar.
+- **Search is built safely.** User text is regex-escaped before it reaches Mongo, date filters are inclusive UTC days, and sorting adds an `_id` tie-breaker so paging never repeats or skips rows.
+- **The money-flow data is balanced by construction.** Income feeds a hub node, the hub feeds expenses plus a "Saved" node; if expenses exceed income a "Shortfall" source makes up the difference. Small categories merge into "Other" so the diagram stays readable.
+- **The forecast is deliberately simple and honest.** It fits a least-squares line to the last 3–12 *complete* months (the current partial month is excluded), floors results at zero, treats empty months as zero, and reports R² so the UI can say when the trend is unreliable. It is an extrapolation, not a prediction of events.
 - **Why MongoDB:** transactions are self-contained documents and the reporting needs are simple aggregations. A relational schema would also work well for this domain.
 
 ## Getting started
@@ -110,9 +116,14 @@ All endpoints are under `/api`. Everything except `/health`, `/auth/register` an
 | POST | `/auth/login` | Log in: `{ email, password }` → `{ token, user }` |
 | GET | `/auth/me` | Current user |
 | POST | `/transactions` | Create: `{ type: "expense"\|"income", amount > 0, category, description?, date }` |
-| GET | `/transactions?type=` | List the user's transactions, newest first; optional `type` filter |
+| GET | `/transactions` | Search and page the user's transactions. Optional: `q` (category/description text), `type`, `category`, `from`, `to` (inclusive days), `minAmount`, `maxAmount`, `sort` (`date`\|`amount`), `order`, `page`, `limit` (max 100). Returns `count`, `total`, `page`, `pages` |
+| GET | `/transactions/categories` | The user's distinct category names |
+| PUT | `/transactions/:id` | Update one of the user's transactions (same fields as create) |
 | DELETE | `/transactions/:id` | Delete one of the user's transactions |
 | GET | `/analytics/overview?range=` | Totals, savings rate, monthly trend, spending by category; `range` is `all`, `1`, `3`, `6` or `12` (months) |
+| GET | `/analytics/flow?range=` | Sankey nodes and links: income categories → cashflow → expense categories and savings |
+| GET | `/analytics/category?name=&type=&range=` | One category's total, count, average and gap-filled monthly series |
+| GET | `/analytics/forecast?horizon=` | Monthly history plus a linear-trend projection (`horizon` 1–6 months) |
 
 Ready-made example requests are in [`server/requests.http`](server/requests.http).
 
@@ -124,7 +135,7 @@ cd client && npm test     # component tests
 cd client && npm run lint
 ```
 
-The server tests cover registration and login, rejection of missing, forged and expired tokens, input validation, per-user data isolation, and the analytics calculations (totals, savings rate, category grouping, monthly trend, range filter). The client tests cover the login and register page, the transaction form and list, the dashboard range filter, and error and empty states.
+The server tests cover registration and login, rejection of missing, forged and expired tokens, input validation, per-user data isolation, search/filter/sort/paging (including regex injection and stable paging), the analytics calculations, the money-flow builder (balance, shortfall, grouping) and the forecast maths (known linear data, clamping, partial-month exclusion, gaps, year rollover). The client tests cover the auth pages, the transaction form and explorer, the dashboard tabs and drill-down from the flow diagram to transactions, and the forecast view, including error and empty states. The Sankey and line chart internals are checked by eye, not by unit tests, because the test DOM has no layout.
 
 [GitHub Actions](.github/workflows/ci.yml) runs the server tests and the client lint, tests and build on every push and pull request.
 
@@ -141,6 +152,7 @@ Configuration is included, but this repository does not claim a live deployment.
 
 - The token is kept in `localStorage` for simplicity. HttpOnly cookies would be safer against XSS but need CSRF handling.
 - No password reset, email verification or refresh tokens.
-- The transaction list isn't paginated, and amounts are in rupees only.
+- Amounts are in rupees only.
+- The forecast is a linear trend: it cannot anticipate seasonality, bonuses or one-off purchases.
 - Categories are free text rather than a managed list, and there are no budgets or recurring transactions.
 - Possible extension: receipt OCR to pre-fill a transaction from a photo.

@@ -1,0 +1,20 @@
+###
+POST http://localhost:5000/api/expenses
+Content-Type: application/json
+
+{
+    "userId": "507f1f77bcf86cd799439011",
+    "amount": 200,
+    "category": "Food",
+    "description": "Lunch",
+    "date": "2026-01-23"
+}
+
+###
+GET http://localhost:5000/api/expenses
+
+###
+GET http://localhost:5000/api/analytics/summary
+
+###
+GET http://localhost:5000/api/analytics/monthly

@@ -85,7 +85,7 @@ breaking it to confirm the tests fail.
 
 ## Honest limitations (say these before they ask)
 
-- No live deployment and no screenshots in the repo yet.
+- No live deployment (screenshots are from a local run with fake data).
 - Token in localStorage; no password reset, email verification or refresh tokens.
 - Rupees only; categories are free text; no budgets or recurring transactions.
 - Forecast is a linear trend; no seasonality.

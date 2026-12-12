@@ -7,10 +7,17 @@ net cashflow, savings rate and spending by category, search and filter every tra
 follow your money through an interactive flow diagram, and see a clearly-labelled
 projection of the next few months.
 
-<!--
-  Add real screenshots of your own running app, then uncomment:
-  ![Dashboard](docs/screenshots/dashboard.png)
--->
+## Screenshots
+
+Captured from the running app with fake demo data (not real financial data).
+
+| Overview | Money flow |
+|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Money flow with Food selected](docs/screenshots/money-flow.png) |
+
+| Cashflow forecast | Transaction explorer |
+|---|---|
+| ![Forecast](docs/screenshots/forecast.png) | ![Transactions](docs/screenshots/transactions.png) |
 
 ## Features
 

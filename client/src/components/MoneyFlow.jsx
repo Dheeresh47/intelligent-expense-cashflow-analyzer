@@ -5,13 +5,14 @@ import CategoryDetail from "./CategoryDetail";
 import { useMoneyFlow } from "../hooks/useMoneyFlow";
 import { formatCurrency } from "../utils/format";
 import { rangeStart } from "../utils/ranges";
+import { COLORS, TOOLTIP } from "../utils/chartTheme";
 
 const KIND_COLOR = {
-  income: "#00C49F",
-  hub: "#6c757d",
-  expense: "#FF4560",
-  savings: "#3F51B5",
-  deficit: "#FFBB28",
+  income: COLORS.income,
+  hub: COLORS.hub,
+  expense: COLORS.expense,
+  savings: COLORS.accent,
+  deficit: COLORS.amber,
 };
 
 const isDrillable = (node) => (node.kind === "income" || node.kind === "expense") && !node.grouped;
@@ -53,19 +54,19 @@ const MoneyFlow = ({ range, refreshKey, onViewTransactions }) => {
           style={{ cursor: drillable ? "pointer" : "default" }}
           data-testid={`flow-node-${payload.id}`}
         >
-          <rect x={x} y={y} width={width} height={height} fill={color} stroke={isSelected ? "#212529" : "none"} strokeWidth={2} rx={2} />
+          <rect x={x} y={y} width={width} height={height} fill={color} stroke={isSelected ? "#ffffff" : "none"} strokeWidth={2} rx={2} />
           <text
             x={hub ? x + width / 2 : left ? x - 8 : x + width + 8}
             y={hub ? y - 8 : y + height / 2}
             textAnchor={hub ? "middle" : left ? "end" : "start"}
             dominantBaseline={hub ? "auto" : "middle"}
             fontSize={12}
-            fill="#212529"
+            fill={COLORS.text}
             fontWeight={isSelected ? 700 : 400}
             >
             {payload.name}
             {!hub && (
-              <tspan fill="#6c757d" dx={6}>
+              <tspan fill={COLORS.muted} dx={6}>
                 {formatCurrency(payload.value)}
               </tspan>
             )}
@@ -82,7 +83,7 @@ const MoneyFlow = ({ range, refreshKey, onViewTransactions }) => {
         d={`M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`}
         fill="none"
         stroke={KIND_COLOR[payload.source.kind === "hub" ? payload.target.kind : payload.source.kind]}
-        strokeOpacity={0.3}
+        strokeOpacity={0.28}
         strokeWidth={Math.max(linkWidth, 1)}
       />
     ),
@@ -131,7 +132,7 @@ const MoneyFlow = ({ range, refreshKey, onViewTransactions }) => {
                 nodeWidth={12}
                 margin={{ top: 24, right: 170, bottom: 8, left: 150 }}
               >
-                <Tooltip formatter={formatCurrency} />
+                <Tooltip formatter={formatCurrency} {...TOOLTIP} />
               </Sankey>
             </ResponsiveContainer>
           </div>
@@ -145,7 +146,7 @@ const MoneyFlow = ({ range, refreshKey, onViewTransactions }) => {
               <button
                 key={c.id}
                 type="button"
-                className={`btn btn-sm me-2 mb-2 ${active ? "btn-dark" : "btn-outline-secondary"}`}
+                className={`btn btn-sm me-2 mb-2 ${active ? "btn-primary" : "btn-outline-secondary"}`}
                 aria-pressed={active}
                 onClick={() => select(c)}
               >

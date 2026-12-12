@@ -5,15 +5,14 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
 } from "recharts";
 import { formatCurrency } from "../utils/format";
-
-const COLORS = ["#FF4560", "#775DD0", "#3F51B5", "#00C49F", "#FFBB28", "#26A69A", "#EC407A"];
+import { AXIS, COLORS, GRID, LEGEND, PALETTE, TOOLTIP } from "../utils/chartTheme";
 
 const Empty = ({ children }) => (
   <p className="text-muted text-center py-5 mb-0">{children}</p>
@@ -37,13 +36,13 @@ const TransactionAnalytics = ({ data }) => {
           ) : (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
-                <Pie data={pie} dataKey="value" nameKey="name" outerRadius={100}>
+                <Pie data={pie} dataKey="value" nameKey="name" innerRadius={62} outerRadius={100} paddingAngle={2} stroke="none">
                   {pie.map((entry, i) => (
-                    <Cell key={entry.name} fill={COLORS[i % COLORS.length]} />
+                    <Cell key={entry.name} fill={PALETTE[i % PALETTE.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={formatCurrency} />
-                <Legend />
+                <Tooltip formatter={formatCurrency} {...TOOLTIP} />
+                <Legend {...LEGEND} />
               </PieChart>
             </ResponsiveContainer>
           )}
@@ -57,15 +56,25 @@ const TransactionAnalytics = ({ data }) => {
             <Empty>No transactions in this period.</Empty>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={trend}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} />
-                <Tooltip formatter={formatCurrency} />
-                <Legend />
-                <Line type="monotone" dataKey="income" stroke="#00C49F" strokeWidth={3} />
-                <Line type="monotone" dataKey="expense" stroke="#FF4560" strokeWidth={3} />
-              </LineChart>
+              <AreaChart data={trend}>
+                <defs>
+                  <linearGradient id="fill-income" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={COLORS.income} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={COLORS.income} stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="fill-expense" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={COLORS.expense} stopOpacity={0.3} />
+                    <stop offset="100%" stopColor={COLORS.expense} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...GRID} />
+                <XAxis dataKey="month" {...AXIS} />
+                <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} {...AXIS} />
+                <Tooltip formatter={formatCurrency} {...TOOLTIP} />
+                <Legend {...LEGEND} />
+                <Area type="monotone" dataKey="income" stroke={COLORS.income} strokeWidth={2.5} fill="url(#fill-income)" />
+                <Area type="monotone" dataKey="expense" stroke={COLORS.expense} strokeWidth={2.5} fill="url(#fill-expense)" />
+              </AreaChart>
             </ResponsiveContainer>
           )}
         </div>

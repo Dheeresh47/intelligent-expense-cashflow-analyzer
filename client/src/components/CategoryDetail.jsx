@@ -4,6 +4,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { getCategoryTrend } from "../services/transactionService";
 import { errorMessage } from "../services/api";
 import { formatCurrency, formatExact } from "../utils/format";
+import { AXIS, COLORS, GRID, TOOLTIP } from "../utils/chartTheme";
 
 const monthLabel = (key) =>
   new Date(`${key}-01`).toLocaleString("en-IN", { month: "short", year: "2-digit" });
@@ -59,11 +60,11 @@ const CategoryDetail = ({ name, type, range, onViewTransactions }) => {
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.monthly.map((m) => ({ ...m, label: monthLabel(m.month) }))}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" />
-                <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} />
-                <Tooltip formatter={formatCurrency} />
-                <Bar dataKey="total" name={name} fill={type === "income" ? "#00C49F" : "#FF4560"} radius={[4, 4, 0, 0]} />
+                <CartesianGrid {...GRID} />
+                <XAxis dataKey="label" {...AXIS} />
+                <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} {...AXIS} />
+                <Tooltip formatter={formatCurrency} {...TOOLTIP} cursor={{ fill: "rgba(148,163,184,0.08)" }} />
+                <Bar dataKey="total" name={name} fill={type === "income" ? COLORS.income : COLORS.expense} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

@@ -4,6 +4,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import { useForecast } from "../hooks/useForecast";
 import { toChartRows, confidenceLabel } from "../utils/forecast";
 import { formatCurrency } from "../utils/format";
+import { AXIS, COLORS, GRID, LEGEND, TOOLTIP } from "../utils/chartTheme";
 
 const monthLabel = (key) =>
   new Date(`${key}-01`).toLocaleString("en-IN", { month: "short", year: "2-digit" });
@@ -44,8 +45,8 @@ const CashflowForecast = ({ refreshKey }) => {
   const irregular = incomeConfidence.level === "low" || expenseConfidence.level === "low";
 
   const cards = [
-    { label: `Projected net, ${monthLabel(next.month)}`, value: formatCurrency(next.net), tone: next.net >= 0 ? "text-primary" : "text-danger" },
-    { label: "Average net per month", value: formatCurrency(avgNet), tone: avgNet >= 0 ? "text-primary" : "text-danger" },
+    { label: `Projected net, ${monthLabel(next.month)}`, value: formatCurrency(next.net), tone: next.net >= 0 ? "text-accent" : "text-danger" },
+    { label: "Average net per month", value: formatCurrency(avgNet), tone: avgNet >= 0 ? "text-accent" : "text-danger" },
     { label: "Months analysed", value: data.monthsUsed, tone: "" },
   ];
 
@@ -56,7 +57,7 @@ const CashflowForecast = ({ refreshKey }) => {
           <div className="col-12 col-md-4" key={c.label}>
             <div className="card h-100 p-3">
               <div className="stat-label">{c.label}</div>
-              <div className={`fs-3 fw-semibold ${c.tone}`}>{c.value}</div>
+              <div className={`fs-3 fw-semibold num ${c.tone}`}>{c.value}</div>
             </div>
           </div>
         ))}
@@ -74,15 +75,15 @@ const CashflowForecast = ({ refreshKey }) => {
 
         <ResponsiveContainer width="100%" height={320}>
           <LineChart data={rows}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="label" />
-            <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} />
-            <Tooltip formatter={formatCurrency} />
-            <Legend />
-            <Line type="monotone" dataKey="income" name="Income" stroke="#00C49F" strokeWidth={3} dot connectNulls={false} />
-            <Line type="monotone" dataKey="expense" name="Expenses" stroke="#FF4560" strokeWidth={3} dot connectNulls={false} />
-            <Line type="monotone" dataKey="projIncome" name="Income (estimate)" stroke="#00C49F" strokeWidth={2} strokeDasharray="6 4" dot={false} />
-            <Line type="monotone" dataKey="projExpense" name="Expenses (estimate)" stroke="#FF4560" strokeWidth={2} strokeDasharray="6 4" dot={false} />
+            <CartesianGrid {...GRID} />
+            <XAxis dataKey="label" {...AXIS} />
+            <YAxis tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : v)} {...AXIS} />
+            <Tooltip formatter={formatCurrency} {...TOOLTIP} />
+            <Legend {...LEGEND} />
+            <Line type="monotone" dataKey="income" name="Income" stroke={COLORS.income} strokeWidth={3} dot connectNulls={false} />
+            <Line type="monotone" dataKey="expense" name="Expenses" stroke={COLORS.expense} strokeWidth={3} dot connectNulls={false} />
+            <Line type="monotone" dataKey="projIncome" name="Income (estimate)" stroke={COLORS.income} strokeWidth={2} strokeDasharray="6 4" dot={false} />
+            <Line type="monotone" dataKey="projExpense" name="Expenses (estimate)" stroke={COLORS.expense} strokeWidth={2} strokeDasharray="6 4" dot={false} />
           </LineChart>
         </ResponsiveContainer>
 

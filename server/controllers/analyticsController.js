@@ -1,13 +1,11 @@
 import mongoose from "mongoose";
 import Transaction from "../models/Transaction.js";
+import { DEMO_USER_ID } from "../config/constants.js";
 
-export const getDashboardData = async (req, res) => {
+export const getDashboardData = async (req, res, next) => {
   try {
-    // 🔒 Single User (Hardcoded for now)
-    const userId = "507f1f77bcf86cd799439011";
-
-    // ✅ Read range from query INSIDE controller
-    const { range } = req.query;
+    const userId = DEMO_USER_ID;
+    const { range } = req.valid.query; // validated: all | 1 | 3 | 6 | 12
 
     let dateFilter = {};
 
@@ -135,11 +133,6 @@ export const getDashboardData = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Dashboard Error:", error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    next(error);
   }
 };

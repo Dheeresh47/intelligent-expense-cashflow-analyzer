@@ -8,6 +8,10 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
+// Behind a hosting proxy (Render, etc.) the client IP comes from X-Forwarded-For;
+// without this the auth rate limiter would see every user as the proxy's IP.
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
+
 // Comma-separated list of allowed browser origins; any origin if unset (dev).
 const origins = process.env.CLIENT_ORIGIN?.split(",").map((o) => o.trim());
 app.use(cors(origins ? { origin: origins } : undefined));

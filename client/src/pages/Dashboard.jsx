@@ -1,21 +1,15 @@
 import { useState } from "react";
-import { Alert, Form, Tabs, Tab } from "react-bootstrap";
+import { Alert, Tabs, Tab } from "react-bootstrap";
 import TransactionForm from "../components/TransactionForm";
 import TransactionExplorer from "../components/TransactionExplorer";
 import TransactionAnalytics from "../components/TransactionAnalytics";
 import SummaryCards from "../components/SummaryCards";
+import MoneyFlow from "../components/MoneyFlow";
+import RangeSelect from "../components/RangeSelect";
 import { useAuth } from "../context/AuthContext";
 import { useDashboard } from "../hooks/useDashboard";
 import { useCategories } from "../hooks/useCategories";
 import { DEFAULT_FILTERS } from "../utils/filters";
-
-const RANGES = [
-  { value: "all", label: "All time" },
-  { value: "1", label: "Last month" },
-  { value: "3", label: "Last 3 months" },
-  { value: "6", label: "Last 6 months" },
-  { value: "12", label: "Last 12 months" },
-];
 
 const Dashboard = () => {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -27,6 +21,12 @@ const Dashboard = () => {
   const categories = useCategories(refreshKey);
 
   const refresh = () => setRefreshKey((k) => k + 1);
+
+  // Drill-down from the money-flow chart: show that category's transactions.
+  const viewTransactions = ({ category, type, from }) => {
+    setTxFilters({ ...DEFAULT_FILTERS, category, type, from });
+    setTab("transactions");
+  };
 
   return (
     <>
@@ -47,18 +47,7 @@ const Dashboard = () => {
           <Tab eventKey="overview" title="Overview">
             <div className="d-flex justify-content-between align-items-center mb-3">
               <h1 className="h4 mb-0">Overview</h1>
-              <Form.Select
-                aria-label="Date range"
-                value={range}
-                onChange={(e) => setRange(e.target.value)}
-                style={{ width: "auto" }}
-              >
-                {RANGES.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </Form.Select>
+              <RangeSelect value={range} onChange={setRange} />
             </div>
 
             {error && <Alert variant="danger">{error}</Alert>}
@@ -77,6 +66,14 @@ const Dashboard = () => {
                 </>
               )
             )}
+          </Tab>
+
+          <Tab eventKey="flow" title="Money flow">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h1 className="h4 mb-0">Money flow</h1>
+              <RangeSelect value={range} onChange={setRange} />
+            </div>
+            <MoneyFlow range={range} refreshKey={refreshKey} onViewTransactions={viewTransactions} />
           </Tab>
 
           <Tab eventKey="transactions" title="Transactions">

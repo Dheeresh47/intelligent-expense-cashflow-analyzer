@@ -64,6 +64,12 @@ export const overviewQuerySchema = z.object({
   range: z.enum(["all", "1", "3", "6", "12"]).optional(),
 });
 
+export const categoryTrendQuerySchema = z.object({
+  name: z.string().trim().min(1, "name is required").max(50),
+  type: z.enum(["expense", "income"]).default("expense"),
+  range: z.enum(["all", "1", "3", "6", "12"]).optional(),
+});
+
 /** Validate req[source] with `schema`; store the parsed value on req.valid[source]. */
 export const validate = (schema, source = "body") => (req, res, next) => {
   const result = schema.safeParse(req[source] ?? {});

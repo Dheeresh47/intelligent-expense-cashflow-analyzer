@@ -2,12 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Dashboard from "./Dashboard";
-import { getDashboardData, getExpenses, getCategories } from "../services/transactionService";
+import { getDashboardData, getExpenses, getCategories, getMoneyFlow, getCategoryTrend } from "../services/transactionService";
 
 vi.mock("../services/transactionService", () => ({
   getDashboardData: vi.fn(),
   getExpenses: vi.fn(),
   getCategories: vi.fn(),
+  getMoneyFlow: vi.fn(),
+  getCategoryTrend: vi.fn(),
   updateTransaction: vi.fn(),
   createExpense: vi.fn(),
   deleteTransaction: vi.fn(),
@@ -60,5 +62,29 @@ describe("Dashboard", () => {
 
     expect(await screen.findByLabelText("Search transactions")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add transaction" })).toBeInTheDocument();
+  });
+
+  it("drills from the money-flow chart into that category's transactions", async () => {
+    getMoneyFlow.mockResolvedValue({
+      data: { data: {
+        totalIncome: 0, totalExpenses: 100, balance: -100,
+        nodes: [
+          { id: "hub", kind: "hub", name: "Cashflow", value: 100 },
+          { id: "deficit", kind: "deficit", name: "Shortfall", value: 100 },
+          { id: "out:Food", kind: "expense", name: "Food", value: 100 },
+        ],
+        links: [{ source: "deficit", target: "hub", value: 100 }, { source: "hub", target: "out:Food", value: 100 }],
+      } },
+    });
+    getCategoryTrend.mockResolvedValue({ data: { data: { category: "Food", type: "expense", total: 100, count: 1, average: 100, monthly: [] } } });
+    render(<Dashboard />);
+
+    await userEvent.click(await screen.findByRole("tab", { name: "Money flow" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Food/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "View transactions" }));
+
+    expect(await screen.findByLabelText("Search transactions")).toBeInTheDocument();
+    await waitFor(() => expect(getExpenses).toHaveBeenLastCalledWith(expect.objectContaining({ category: "Food", type: "expense" })));
+    expect(screen.getByLabelText("Filter by category")).toHaveValue("Food");
   });
 });

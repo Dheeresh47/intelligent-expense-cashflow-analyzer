@@ -60,7 +60,7 @@ const TransactionExplorer = ({ filters, onFiltersChange, refreshKey, categories,
       <h5 className="mb-3">Transactions</h5>
 
       <div className="row g-2 mb-3">
-        <div className="col-12 col-md-4">
+        <div className="col-12 col-md-6">
           <Form.Control
             type="search"
             aria-label="Search transactions"
@@ -69,7 +69,7 @@ const TransactionExplorer = ({ filters, onFiltersChange, refreshKey, categories,
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="col-6 col-md-2">
+        <div className="col-6 col-md-3">
           <Form.Select aria-label="Filter by type" value={filters.type} onChange={(e) => setFilter({ type: e.target.value })}>
             <option value="">All types</option>
             <option value="expense">Expenses</option>
@@ -104,7 +104,7 @@ const TransactionExplorer = ({ filters, onFiltersChange, refreshKey, categories,
         <div className="col-6 col-md-3">
           <Form.Control type="date" aria-label="To date" value={filters.to} min={filters.from || undefined} onChange={(e) => setFilter({ to: e.target.value })} />
         </div>
-        <div className="col-12 col-md-6 d-flex align-items-center">
+        <div className="col-12 col-md-3 d-flex align-items-center">
           {hasFilters && (
             <Button variant="link" className="p-0" onClick={clear}>Clear filters</Button>
           )}

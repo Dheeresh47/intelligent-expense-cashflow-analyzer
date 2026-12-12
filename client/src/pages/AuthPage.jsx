@@ -39,16 +39,16 @@ const AuthPage = () => {
 
           <Form onSubmit={handleSubmit}>
             {!isLogin && (
-              <Form.Group className="mb-3">
+              <Form.Group controlId="auth-name" className="mb-3">
                 <Form.Label>Name</Form.Label>
                 <Form.Control name="name" value={form.name} onChange={handleChange} required maxLength={50} />
               </Form.Group>
             )}
-            <Form.Group className="mb-3">
+            <Form.Group controlId="auth-email" className="mb-3">
               <Form.Label>Email</Form.Label>
               <Form.Control type="email" name="email" value={form.email} onChange={handleChange} required autoComplete="email" />
             </Form.Group>
-            <Form.Group className="mb-3">
+            <Form.Group controlId="auth-password" className="mb-3">
               <Form.Label>Password</Form.Label>
               <Form.Control
                 type="password"

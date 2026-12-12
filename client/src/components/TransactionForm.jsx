@@ -48,7 +48,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
 
         <Form onSubmit={handleSubmit}>
           {/* Type Selector */}
-          <Form.Group className="mb-2">
+          <Form.Group controlId="txn-type" className="mb-2">
             <Form.Label>Type</Form.Label>
             <Form.Select
               name="type"
@@ -61,7 +61,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
           </Form.Group>
 
           {/* Amount */}
-          <Form.Group className="mb-2">
+          <Form.Group controlId="txn-amount" className="mb-2">
             <Form.Label>Amount</Form.Label>
             <Form.Control
               type="number"
@@ -73,7 +73,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
           </Form.Group>
 
           {/* Category */}
-          <Form.Group className="mb-2">
+          <Form.Group controlId="txn-category" className="mb-2">
             <Form.Label>Category</Form.Label>
             <Form.Control
               type="text"
@@ -85,7 +85,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
           </Form.Group>
 
           {/* Description */}
-          <Form.Group className="mb-2">
+          <Form.Group controlId="txn-description" className="mb-2">
             <Form.Label>Description</Form.Label>
             <Form.Control
               type="text"
@@ -96,7 +96,7 @@ const TransactionForm = ({ onExpenseAdded }) => {
           </Form.Group>
 
           {/* Date */}
-          <Form.Group className="mb-3">
+          <Form.Group controlId="txn-date" className="mb-3">
             <Form.Label>Date</Form.Label>
             <Form.Control
               type="date"

@@ -1,17 +1,12 @@
-# Node modules
 node_modules/
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-
-# Environment variables
-.env
-
-# VS Code settings
-.vscode/
-
-# Build output
 dist/
 build/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

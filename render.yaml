@@ -1,0 +1,20 @@
+# Render Blueprint for the API. The client is deployed separately (see client/vercel.json).
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: expense-analyzer-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI        # MongoDB Atlas connection string
+        sync: false
+      - key: CLIENT_ORIGIN    # the deployed client URL, e.g. https://your-app.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

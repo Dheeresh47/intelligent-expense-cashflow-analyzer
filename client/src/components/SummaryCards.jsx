@@ -1,27 +1,40 @@
 import { formatCurrency } from "../utils/format";
+import { IconDown, IconUp, IconScale, IconPercent } from "./Icons";
 
 const SummaryCards = ({ data }) => {
   const cards = [
-    { label: "Total income", value: formatCurrency(data.totalIncome), className: "text-success" },
-    { label: "Total expenses", value: formatCurrency(data.totalExpenses), className: "text-danger" },
+    { label: "Total income", value: formatCurrency(data.totalIncome), color: "var(--income)", icon: IconDown, hint: "Money in" },
+    { label: "Total expenses", value: formatCurrency(data.totalExpenses), color: "var(--expense)", icon: IconUp, hint: "Money out" },
     {
       label: "Net cashflow",
       value: formatCurrency(data.balance),
-      className: data.balance >= 0 ? "text-primary" : "text-danger",
+      color: data.balance >= 0 ? "var(--accent)" : "var(--expense)",
+      icon: IconScale,
+      negative: data.balance < 0,
+      hint: data.balance >= 0 ? "Income minus expenses" : "Spending exceeds income",
     },
-    { label: "Savings rate", value: `${data.savingsRate}%`, className: "text-info" },
+    { label: "Savings rate", value: `${data.savingsRate}%`, color: "var(--sky)", icon: IconPercent, hint: "Share of income kept" },
   ];
 
   return (
     <div className="row g-3">
-      {cards.map((card) => (
-        <div className="col-6 col-lg-3" key={card.label}>
-          <div className="card h-100 p-3">
-            <div className="stat-label">{card.label}</div>
-            <div className={`fs-3 fw-semibold ${card.className}`}>{card.value}</div>
+      {cards.map((card) => {
+        const Icon = card.icon;
+        return (
+        <div className="col-6 col-xl-3" key={card.label}>
+          <div className="card kpi h-100" style={{ "--kpi-color": card.color }}>
+            <div className="kpi-head">
+              <div className="stat-label">{card.label}</div>
+              <span className="kpi-icon">
+                <Icon width={16} height={16} />
+              </span>
+            </div>
+            <div className={`kpi-value num${card.negative ? " text-danger" : ""}`}>{card.value}</div>
+            <div className="kpi-hint">{card.hint}</div>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };

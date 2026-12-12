@@ -1,16 +1,25 @@
 import { useState } from "react";
-import { Alert, Tabs, Tab } from "react-bootstrap";
+import { Alert } from "react-bootstrap";
 import TransactionForm from "../components/TransactionForm";
 import TransactionExplorer from "../components/TransactionExplorer";
 import TransactionAnalytics from "../components/TransactionAnalytics";
 import SummaryCards from "../components/SummaryCards";
+import Insights from "../components/Insights";
 import MoneyFlow from "../components/MoneyFlow";
 import CashflowForecast from "../components/CashflowForecast";
 import RangeSelect from "../components/RangeSelect";
+import { IconLogo, IconOverview, IconFlow, IconForecast, IconList } from "../components/Icons";
 import { useAuth } from "../context/AuthContext";
 import { useDashboard } from "../hooks/useDashboard";
 import { useCategories } from "../hooks/useCategories";
 import { DEFAULT_FILTERS } from "../utils/filters";
+
+const SECTIONS = [
+  { key: "overview", label: "Overview", icon: IconOverview, subtitle: "Your cashflow at a glance", range: true },
+  { key: "flow", label: "Money flow", icon: IconFlow, subtitle: "Follow your income to where it ends up", range: true },
+  { key: "forecast", label: "Forecast", icon: IconForecast, subtitle: "A simple trend-based estimate of the next months" },
+  { key: "transactions", label: "Transactions", icon: IconList, subtitle: "Search, filter and edit every transaction" },
+];
 
 const Dashboard = () => {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -22,6 +31,7 @@ const Dashboard = () => {
   const categories = useCategories(refreshKey);
 
   const refresh = () => setRefreshKey((k) => k + 1);
+  const current = SECTIONS.find((s) => s.key === tab);
 
   // Drill-down from the money-flow chart: show that category's transactions.
   const viewTransactions = ({ category, type, from }) => {
@@ -30,64 +40,92 @@ const Dashboard = () => {
   };
 
   return (
-    <>
-      <nav className="navbar bg-white border-bottom mb-4">
-        <div className="container">
-          <span className="navbar-brand fw-semibold">Expense &amp; Cashflow Analyzer</span>
-          <div className="d-flex align-items-center">
-            <span className="me-3 text-muted d-none d-sm-inline">{user.name}</span>
-            <button className="btn btn-sm btn-outline-secondary" onClick={logout}>
-              Log out
-            </button>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark">
+            <IconLogo />
+          </span>
+          <div>
+            <div className="brand-name">Cashflow</div>
+            <div className="brand-sub">Expense analyzer</div>
           </div>
         </div>
-      </nav>
 
-      <main className="container pb-5">
-        <Tabs activeKey={tab} onSelect={(k) => setTab(k)} className="mb-3" mountOnEnter>
-          <Tab eventKey="overview" title="Overview">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h1 className="h4 mb-0">Overview</h1>
-              <RangeSelect value={range} onChange={setRange} />
-            </div>
+        <div className="nav-list" role="tablist" aria-orientation="vertical" aria-label="Sections">
+          {SECTIONS.map(({ key, label, icon }) => {
+            const Icon = icon;
+            return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`tab-${key}`}
+              aria-selected={tab === key}
+              aria-controls="panel"
+              className="nav-btn"
+              onClick={() => setTab(key)}
+            >
+              <Icon />
+              {label}
+            </button>
+            );
+          })}
+        </div>
 
-            {error && <Alert variant="danger">{error}</Alert>}
+        <div className="sidebar-user">
+          <span className="avatar" aria-hidden="true">
+            {user.name?.[0]?.toUpperCase() ?? "?"}
+          </span>
+          <span className="name">{user.name}</span>
+          <button className="btn btn-sm btn-outline-secondary" onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </aside>
 
-            {loading && !data ? (
-              <div className="text-center my-5">
-                <div className="spinner-border text-primary" role="status" aria-label="Loading" />
-              </div>
-            ) : (
-              data && (
-                <>
-                  <div className="mb-3">
-                    <SummaryCards data={data} />
-                  </div>
-                  <TransactionAnalytics data={data} />
-                </>
-              )
-            )}
-          </Tab>
+      <main className="main">
+        <header className="topbar">
+          <div>
+            <h1 className="page-title">{current.label}</h1>
+            <p className="page-sub">{current.subtitle}</p>
+          </div>
+          {current.range && <RangeSelect value={range} onChange={setRange} />}
+        </header>
 
-          <Tab eventKey="flow" title="Money flow">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h1 className="h4 mb-0">Money flow</h1>
-              <RangeSelect value={range} onChange={setRange} />
-            </div>
-            <MoneyFlow range={range} refreshKey={refreshKey} onViewTransactions={viewTransactions} />
-          </Tab>
+        <div role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
+          {tab === "overview" && (
+            <>
+              {error && <Alert variant="danger">{error}</Alert>}
 
-          <Tab eventKey="forecast" title="Forecast">
-            <h1 className="h4 mb-3">Cashflow forecast</h1>
-            <CashflowForecast refreshKey={refreshKey} />
-          </Tab>
+              {loading && !data ? (
+                <div className="text-center my-5">
+                  <div className="spinner-border text-primary" role="status" aria-label="Loading" />
+                </div>
+              ) : (
+                data && (
+                  <>
+                    <div className="mb-3">
+                      <SummaryCards data={data} />
+                    </div>
+                    <Insights data={data} />
+                    <TransactionAnalytics data={data} />
+                  </>
+                )
+              )}
+            </>
+          )}
 
-          <Tab eventKey="transactions" title="Transactions">
+          {tab === "flow" && <MoneyFlow range={range} refreshKey={refreshKey} onViewTransactions={viewTransactions} />}
+
+          {tab === "forecast" && <CashflowForecast refreshKey={refreshKey} />}
+
+          {tab === "transactions" && (
             <div className="row g-3">
-              <div className="col-lg-4">
+              <div className="col-xl-4">
                 <TransactionForm onSaved={refresh} categories={categories} />
               </div>
-              <div className="col-lg-8">
+              <div className="col-xl-8">
                 <TransactionExplorer
                   filters={txFilters}
                   onFiltersChange={setTxFilters}
@@ -97,10 +135,10 @@ const Dashboard = () => {
                 />
               </div>
             </div>
-          </Tab>
-        </Tabs>
+          )}
+        </div>
       </main>
-    </>
+    </div>
   );
 };
 

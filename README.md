@@ -19,10 +19,15 @@ Captured from the running app with fake demo data (not real financial data).
 |---|---|
 | ![Forecast](docs/screenshots/forecast.png) | ![Transactions](docs/screenshots/transactions.png) |
 
+| Sign in |
+|---|
+| ![Sign in](docs/screenshots/login.png) |
+
 ## Features
 
 - **Accounts** – register and log in; each user sees only their own data.
 - **Transaction explorer** – add, edit and delete transactions; search category and description, filter by type, category, date range and amount, sort, and page through results.
+- **Highlights** – plain facts worked out from your own numbers (biggest spending category, savings, month-over-month change). They come from fixed rules and are labelled as such; there is no AI in this app.
 - **Money flow** – an interactive Sankey diagram: income flows into your cashflow, then out to expense categories and savings (or a "Shortfall" when you overspend). Click a category to see it month by month, then jump straight to its transactions.
 - **Cashflow forecast** – monthly income and expense history with a dashed projection of the next 3 or 6 months. It is a straight-line trend, labelled as an estimate, and it warns when your data is too irregular to trust.
 - **Dashboard** – total income, total expenses, net cashflow and savings rate.

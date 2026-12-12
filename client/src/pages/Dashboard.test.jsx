@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Dashboard from "./Dashboard";
-import { getDashboardData, getExpenses, getCategories, getMoneyFlow, getCategoryTrend } from "../services/transactionService";
+import { getDashboardData, getExpenses, getCategories, getMoneyFlow, getCategoryTrend, getForecast } from "../services/transactionService";
 
 vi.mock("../services/transactionService", () => ({
   getDashboardData: vi.fn(),
@@ -87,5 +87,26 @@ describe("Dashboard", () => {
     expect(await screen.findByLabelText("Search transactions")).toBeInTheDocument();
     await waitFor(() => expect(getExpenses).toHaveBeenLastCalledWith(expect.objectContaining({ category: "Food", type: "expense" })));
     expect(screen.getByLabelText("Filter by category")).toHaveValue("Food");
+  });
+
+  it("shows calculated highlights and says they are not AI", async () => {
+    getDashboardData.mockResolvedValue({
+      data: { data: { ...overview, expenseByCategory: [{ _id: "Rent", total: 1500 }, { _id: "Food", total: 500 }] } },
+    });
+    render(<Dashboard />);
+
+    expect(await screen.findByText("Rent is 75% of your expenses (₹1,500).")).toBeInTheDocument();
+    expect(screen.getByText(/fixed rules, not AI/)).toBeInTheDocument();
+  });
+
+  it("marks the active section for assistive tech", async () => {
+    getForecast.mockResolvedValue({ data: { data: { sufficient: false, monthsUsed: 0, minMonths: 3, history: [], projection: [] } } });
+    render(<Dashboard />);
+    await screen.findByText("₹5,000");
+
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: "Forecast" }));
+    expect(screen.getByRole("tab", { name: "Forecast" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "false");
   });
 });

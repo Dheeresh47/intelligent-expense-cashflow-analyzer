@@ -43,7 +43,7 @@ const TransactionAnalytics = ({ refresh }) => {
 
         const res = await getDashboardData();
         setData(res.data.data);
-      } catch (err) {
+      } catch {
         setError("Failed to load analytics data.");
       } finally {
         setLoading(false);

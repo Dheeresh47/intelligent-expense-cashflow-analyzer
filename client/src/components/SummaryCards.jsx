@@ -22,7 +22,7 @@ const SummaryCards = ({ refresh }) => {
 
         const res = await getDashboardData();
         setData(res.data.data);
-      } catch (err) {
+      } catch {
         setError("Failed to load summary data.");
       } finally {
         setLoading(false);

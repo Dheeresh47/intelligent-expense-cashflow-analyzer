@@ -64,6 +64,10 @@ export const overviewQuerySchema = z.object({
   range: z.enum(["all", "1", "3", "6", "12"]).optional(),
 });
 
+export const forecastQuerySchema = z.object({
+  horizon: z.coerce.number().int().min(1).max(6).default(3),
+});
+
 export const categoryTrendQuerySchema = z.object({
   name: z.string().trim().min(1, "name is required").max(50),
   type: z.enum(["expense", "income"]).default("expense"),

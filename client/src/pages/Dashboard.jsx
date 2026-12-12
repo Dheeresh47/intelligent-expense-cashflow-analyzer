@@ -5,6 +5,7 @@ import TransactionExplorer from "../components/TransactionExplorer";
 import TransactionAnalytics from "../components/TransactionAnalytics";
 import SummaryCards from "../components/SummaryCards";
 import MoneyFlow from "../components/MoneyFlow";
+import CashflowForecast from "../components/CashflowForecast";
 import RangeSelect from "../components/RangeSelect";
 import { useAuth } from "../context/AuthContext";
 import { useDashboard } from "../hooks/useDashboard";
@@ -74,6 +75,11 @@ const Dashboard = () => {
               <RangeSelect value={range} onChange={setRange} />
             </div>
             <MoneyFlow range={range} refreshKey={refreshKey} onViewTransactions={viewTransactions} />
+          </Tab>
+
+          <Tab eventKey="forecast" title="Forecast">
+            <h1 className="h4 mb-3">Cashflow forecast</h1>
+            <CashflowForecast refreshKey={refreshKey} />
           </Tab>
 
           <Tab eventKey="transactions" title="Transactions">

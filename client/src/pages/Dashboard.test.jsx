@@ -9,6 +9,7 @@ vi.mock("../services/transactionService", () => ({
   getExpenses: vi.fn(),
   getCategories: vi.fn(),
   getMoneyFlow: vi.fn(),
+  getForecast: vi.fn(),
   getCategoryTrend: vi.fn(),
   updateTransaction: vi.fn(),
   createExpense: vi.fn(),

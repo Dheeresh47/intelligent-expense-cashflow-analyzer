@@ -21,3 +21,6 @@ export const getMoneyFlow = (range = "all") => API.get("/analytics/flow", { para
 
 // One category over time: totals and a monthly series
 export const getCategoryTrend = (params) => API.get("/analytics/category", { params });
+
+// Monthly cashflow history plus a linear-trend projection (horizon: 1-6 months)
+export const getForecast = (horizon = 3) => API.get("/analytics/forecast", { params: { horizon } });

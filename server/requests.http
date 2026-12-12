@@ -38,3 +38,6 @@ GET {{base}}/analytics/flow?range=6
 
 ### One category over time (type defaults to expense)
 GET {{base}}/analytics/category?name=Food&type=expense&range=12
+
+### Cashflow forecast: monthly history + linear-trend projection (horizon 1-6)
+GET {{base}}/analytics/forecast?horizon=3

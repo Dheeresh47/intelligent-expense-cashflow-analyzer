@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 import Transaction from "../models/Transaction.js";
 import { dateFilterFor } from "../utils/range.js";
 import { buildFlow } from "../services/flow.js";
-import { monthKey, monthRange, round2 } from "../utils/months.js";
+import { buildForecast, MAX_MONTHS } from "../services/forecast.js";
+import { addMonths, monthKey, monthRange, round2 } from "../utils/months.js";
 
 export const getDashboardData = async (req, res, next) => {
   try {
@@ -194,4 +195,41 @@ export const getCategoryTrend = async (req, res) => {
     success: true,
     data: { category: name, type, total, count, average: count ? round2(total / count) : 0, monthly },
   });
+};
+
+/**
+ * @desc    Monthly cashflow history and a linear-trend projection
+ * @route   GET /api/analytics/forecast?horizon=3
+ */
+export const getForecast = async (req, res) => {
+  const { horizon } = req.valid.query;
+  const now = new Date();
+  const current = monthKey(now);
+
+  // Only complete months inside the fitting window are needed.
+  const windowStart = new Date(`${addMonths(current, -MAX_MONTHS)}-01T00:00:00.000Z`);
+  const currentStart = new Date(`${current}-01T00:00:00.000Z`);
+
+  const rows = await Transaction.aggregate([
+    {
+      $match: {
+        userId: new mongoose.Types.ObjectId(req.userId),
+        date: { $gte: windowStart, $lt: currentStart },
+      },
+    },
+    {
+      $group: {
+        _id: { year: { $year: "$date" }, month: { $month: "$date" }, type: "$type" },
+        total: { $sum: "$amount" },
+      },
+    },
+  ]);
+
+  const monthly = rows.map((r) => ({
+    month: `${r._id.year}-${String(r._id.month).padStart(2, "0")}`,
+    type: r._id.type,
+    total: r.total,
+  }));
+
+  res.status(200).json({ success: true, data: { ...buildForecast(monthly, { now, horizon }), horizon } });
 };

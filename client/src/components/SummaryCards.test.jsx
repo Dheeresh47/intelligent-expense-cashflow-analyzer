@@ -1,27 +1,21 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import SummaryCards from "./SummaryCards";
-import { getDashboardData } from "../services/transactionService";
 
-vi.mock("../services/transactionService", () => ({ getDashboardData: vi.fn() }));
+const data = { totalIncome: 100000, totalExpenses: 40000, balance: 60000, savingsRate: 60 };
 
 describe("SummaryCards", () => {
-  it("shows income, expenses, balance and savings rate formatted as INR", async () => {
-    getDashboardData.mockResolvedValue({
-      data: { data: { totalIncome: 100000, totalExpenses: 40000, balance: 60000, savingsRate: 60 } },
-    });
-    render(<SummaryCards refresh={false} />);
+  it("shows income, expenses, balance and savings rate formatted as INR", () => {
+    render(<SummaryCards data={data} />);
 
-    expect(await screen.findByText("₹1,00,000")).toBeInTheDocument();
+    expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
     expect(screen.getByText("₹40,000")).toBeInTheDocument();
     expect(screen.getByText("₹60,000")).toBeInTheDocument();
     expect(screen.getByText("60%")).toBeInTheDocument();
   });
 
-  it("shows an error message when the request fails", async () => {
-    getDashboardData.mockRejectedValue(new Error("network"));
-    render(<SummaryCards refresh={false} />);
-
-    expect(await screen.findByText("Failed to load summary data.")).toBeInTheDocument();
+  it("styles a negative balance as a warning", () => {
+    render(<SummaryCards data={{ ...data, totalIncome: 0, balance: -40000, savingsRate: 0 }} />);
+    expect(screen.getByText("-₹40,000")).toHaveClass("text-danger");
   });
 });

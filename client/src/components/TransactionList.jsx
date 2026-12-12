@@ -1,105 +1,93 @@
-// TransactionList.jsx
 import { useState, useEffect } from "react";
-import {
-  getExpenses,
-  deleteTransaction
-} from "../services/transactionService.js";
+import { Alert } from "react-bootstrap";
+import { getExpenses, deleteTransaction } from "../services/transactionService.js";
+import { errorMessage } from "../services/api";
+import { formatExact, formatDate } from "../utils/format";
 
-const TransactionList = ({ refresh }) => {
+const TransactionList = ({ refresh, onChanged }) => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  const fetchTransactions = async () => {
-    try {
-      const res = await getExpenses();
-      setTransactions(res.data.data);
-    } catch (error) {
-      console.error("Failed to fetch transactions", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchTransactions();
+    let ignore = false;
+    getExpenses()
+      .then((res) => {
+        if (ignore) return;
+        setTransactions(res.data.data);
+        setError(null);
+      })
+      .catch((err) => !ignore && setError(errorMessage(err, "Failed to load transactions.")))
+      .finally(() => !ignore && setLoading(false));
+    return () => {
+      ignore = true;
+    };
   }, [refresh]);
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (txn) => {
+    if (!window.confirm(`Delete ${txn.category} transaction of ${formatExact(txn.amount)}?`)) return;
     try {
-      await deleteTransaction(id);
-
-      // Remove deleted transaction from state (no page reload)
-      setTransactions(prev =>
-        prev.filter(txn => txn._id !== id)
-      );
-
-    } catch (error) {
-      console.error("Delete failed", error);
+      await deleteTransaction(txn._id);
+      setTransactions((prev) => prev.filter((t) => t._id !== txn._id));
+      setError(null);
+      onChanged?.(); // keep the summary and charts in sync
+    } catch (err) {
+      setError(errorMessage(err, "Failed to delete transaction."));
     }
   };
 
-  if (loading) return <p>Loading Transactions...</p>;
-
-  if (!transactions.length) {
-    return <p className="text-muted">No Transactions added yet.</p>;
-  }
-
   return (
-    <div>
-      <h4 className="mb-4">Transaction List</h4>
+    <div className="card p-3">
+      <h5 className="mb-3">Transactions</h5>
 
-      <table className="table table-bordered table-hover">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Amount</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Date</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {transactions.map(txn => (
-            <tr key={txn._id}>
-              <td>
-                <span
-                  className={`badge ${
-                    txn.type === "income"
-                      ? "bg-success"
-                      : "bg-danger"
-                  }`}
-                >
-                  {txn.type}
-                </span>
-              </td>
+      {error && <Alert variant="danger">{error}</Alert>}
 
-              <td
-                className={
-                  txn.type === "income"
-                    ? "text-success fw-bold"
-                    : "text-danger fw-bold"
-                }
-              >
-                ₹{txn.amount}
-              </td>
-
-              <td>{txn.category}</td>
-              <td>{txn.description}</td>
-              <td>{new Date(txn.date).toLocaleDateString()}</td>
-
-              <td>
-                <button
-                  className="btn btn-sm btn-outline-danger"
-                  onClick={() => handleDelete(txn._id)}
-                >
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {loading ? (
+        <p className="text-muted mb-0">Loading transactions…</p>
+      ) : transactions.length === 0 ? (
+        <p className="text-muted mb-0">No transactions yet. Add your first one using the form.</p>
+      ) : (
+        <div className="table-responsive">
+          <table className="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th className="text-end">Amount</th>
+                <th aria-label="Actions" />
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((txn) => (
+                <tr key={txn._id}>
+                  <td className="text-nowrap">{formatDate(txn.date)}</td>
+                  <td className="text-nowrap">
+                    <span className={`badge me-2 ${txn.type === "income" ? "bg-success" : "bg-danger"}`}>
+                      {txn.type}
+                    </span>
+                    {txn.category}
+                  </td>
+                  <td className="text-muted">{txn.description}</td>
+                  <td className={`text-end text-nowrap fw-semibold ${txn.type === "income" ? "text-success" : "text-danger"}`}>
+                    {txn.type === "income" ? "+" : "−"}
+                    {formatExact(txn.amount)}
+                  </td>
+                  <td className="text-end">
+                    <button
+                      className="btn btn-sm btn-outline-danger"
+                      onClick={() => handleDelete(txn)}
+                      aria-label={`Delete ${txn.category} transaction`}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

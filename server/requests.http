@@ -20,3 +20,15 @@ POST {{base}}/transactions
 Content-Type: application/json
 
 { "type": "gift", "amount": -5, "category": "" }
+
+### Search, filter, sort and page (all params optional; from/to are inclusive days)
+GET {{base}}/transactions?q=food&type=expense&from=2026-01-01&to=2026-03-31&minAmount=100&sort=amount&order=desc&page=1&limit=10
+
+### Distinct categories
+GET {{base}}/transactions/categories
+
+### Edit a transaction (replace :id)
+PUT {{base}}/transactions/:id
+Content-Type: application/json
+
+{ "type": "expense", "amount": 250, "category": "Food", "description": "Edited", "date": "2026-01-23" }

@@ -3,8 +3,12 @@ import API from "./api";
 // Create a transaction (income or expense)
 export const createExpense = (data) => API.post("/transactions", data);
 
-// List the signed-in user's transactions
-export const getExpenses = () => API.get("/transactions");
+// Search, filter, sort and page the signed-in user's transactions
+export const getExpenses = (params) => API.get("/transactions", { params });
+
+export const getCategories = () => API.get("/transactions/categories");
+
+export const updateTransaction = (id, data) => API.put(`/transactions/${id}`, data);
 
 export const deleteTransaction = (id) => API.delete(`/transactions/${id}`);
 

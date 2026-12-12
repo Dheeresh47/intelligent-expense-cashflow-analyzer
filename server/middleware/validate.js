@@ -33,9 +33,28 @@ export const loginSchema = z.object({
   password: z.string().min(1, "password is required").max(72),
 }).strip();
 
-export const listQuerySchema = z.object({
-  type: z.enum(["expense", "income"]).optional(),
-});
+export const listQuerySchema = z
+  .object({
+    type: z.enum(["expense", "income"]).optional(),
+    category: z.string().trim().min(1).max(50).optional(),
+    q: z.string().trim().max(100).optional(), // matches category or description
+    from: z.coerce.date({ error: "from must be a valid date" }).optional(),
+    to: z.coerce.date({ error: "to must be a valid date" }).optional(),
+    minAmount: z.coerce.number().min(0).optional(),
+    maxAmount: z.coerce.number().min(0).optional(),
+    sort: z.enum(["date", "amount"]).default("date"),
+    order: z.enum(["asc", "desc"]).default("desc"),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  })
+  .refine((v) => !v.from || !v.to || v.from <= v.to, {
+    message: "from must not be after to",
+    path: ["from"],
+  })
+  .refine((v) => v.minAmount === undefined || v.maxAmount === undefined || v.minAmount <= v.maxAmount, {
+    message: "minAmount must not exceed maxAmount",
+    path: ["minAmount"],
+  });
 
 export const idParamSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, "id must be a valid ObjectId"),
